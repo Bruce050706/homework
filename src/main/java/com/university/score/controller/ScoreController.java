@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/scores")
@@ -21,8 +22,7 @@ public class ScoreController {
     @GetMapping("/my")
     @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<List<Score>> getMyScores(@AuthenticationPrincipal User currentUser) {
-        List<Score> scores = scoreService.getScoresByStudentId(currentUser.getId());
-        return ResponseEntity.ok(scores);
+        return ResponseEntity.ok(scoreService.getScoresByStudentId(currentUser.getId()));
     }
 
     @GetMapping("/student")
@@ -35,5 +35,12 @@ public class ScoreController {
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<List<Score>> getScoresByCourseId(@PathVariable Long courseId) {
         return ResponseEntity.ok(scoreService.getScoresByCourseId(courseId));
+    }
+
+    // 新增：学生成绩统计
+    @GetMapping("/statistics")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<Map<String, Object>> getStatistics(@AuthenticationPrincipal User currentUser) {
+        return ResponseEntity.ok(scoreService.getStudentStatistics(currentUser.getId()));
     }
 }

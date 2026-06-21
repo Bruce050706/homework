@@ -28,15 +28,18 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .cors().and()
+                // 1. 禁用 CSRF（必须）
                 .csrf(csrf -> csrf.disable())
+                // 2. 无状态会话
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // 3. 授权规则
                 .authorizeHttpRequests(auth -> auth
-                        // 放行登录接口和临时密文生成接口
-                        .requestMatchers("/api/auth/**", "/hello", "/api/auth/encode-pwd").permitAll()
+                        .requestMatchers("/api/auth/**", "/hello").permitAll()
                         .anyRequest().authenticated()
                 )
+                // 4. 在用户名密码过滤器之前加入 JWT 过滤器
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
         return http.build();
     }
 }

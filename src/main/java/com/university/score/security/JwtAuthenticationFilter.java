@@ -38,11 +38,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (token != null && jwtUtil.validateToken(token)) {
             String username = jwtUtil.getUsernameFromToken(token);
 
-            // 从数据库加载用户，同时 fetch 角色，避免懒加载异常
+            // 使用带 FETCH 的方法，确保角色被加载
             User user = userRepository.findByUsernameWithRole(username);
 
             if (user != null && user.getRole() != null) {
-                String roleName = user.getRole().getRoleName(); // 例如 ROLE_ADMIN
+                String roleName = user.getRole().getRoleName(); // 例如 ROLE_TEACHER
                 SimpleGrantedAuthority authority = new SimpleGrantedAuthority(roleName);
 
                 UsernamePasswordAuthenticationToken authentication =
